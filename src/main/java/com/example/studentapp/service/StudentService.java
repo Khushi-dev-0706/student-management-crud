@@ -17,6 +17,11 @@ public class StudentService {
         return repository.findAll();
     }
 
+    public Student getStudentById(int id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Student not found"));
+    }
+
     public Student saveStudent(Student student) {
         return repository.save(student);
     }

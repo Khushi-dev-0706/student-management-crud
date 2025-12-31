@@ -3,36 +3,59 @@ package com.example.studentapp.controller;
 import com.example.studentapp.model.Student;
 import com.example.studentapp.service.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController
+@Controller
 @RequestMapping("/students")
 public class StudentController {
 
     @Autowired
     private StudentService service;
 
+    @GetMapping("/")
+    public String home() {
+        return "redirect:/students";
+    }
+
     @GetMapping
-    public List<Student> getStudents() {
-        return service.getAllStudents();
+    public String getStudents(Model model) {
+        List<Student> students = service.getAllStudents();
+        model.addAttribute("students", students);
+        return "students";
+    }
+
+    @GetMapping("/add")
+    public String showAddForm(Model model) {
+        model.addAttribute("student", new Student());
+        return "add-student";
     }
 
     @PostMapping
-    public Student addStudent(@RequestBody Student student) {
-        return service.saveStudent(student);
+    public String addStudent(@ModelAttribute Student student) {
+        service.saveStudent(student);
+        return "redirect:/students";
     }
 
-    @PutMapping("/{id}")
-    public Student updateStudent(
-            @PathVariable int id,
-            @RequestBody Student student) {
-        return service.updateStudent(id, student);
+    @GetMapping("/edit/{id}")
+    public String showEditForm(@PathVariable int id, Model model) {
+        Student student = service.getStudentById(id);
+        model.addAttribute("student", student);
+        return "edit-student";
     }
 
-    @DeleteMapping("/{id}")
-    public void deleteStudent(@PathVariable int id) {
+    @PostMapping("/{id}")
+    public String updateStudent(@PathVariable int id, @ModelAttribute Student student) {
+        service.updateStudent(id, student);
+        return "redirect:/students";
+    }
+
+    @GetMapping("/delete/{id}")
+    public String deleteStudent(@PathVariable int id) {
         service.deleteStudent(id);
+        return "redirect:/students";
     }
 }
